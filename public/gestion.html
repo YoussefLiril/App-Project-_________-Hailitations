@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Employés - Habilitations</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="gestion.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <button class="btn-secondary" onclick="navigateTo('index.html')">
+                    <i class="fas fa-arrow-left"></i> Retour
+                </button>
+                <h1><i class="fas fa-users-cog"></i> Gestion des Employés</h1>
+                <div class="header-actions">
+                    <button class="btn-primary" onclick="showAddEmployeeForm()">
+                        <i class="fas fa-user-plus"></i> Nouvel Employé
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Search and Filters -->
+        <div class="filters-section">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Rechercher par matricule, nom ou prénom...">
+            </div>
+            <div class="filter-group">
+                <select id="divisionFilter">
+                    <option value="">Toutes les divisions</option>
+                    <option value="Division Exploitation Casa">Division Exploitation Casa</option>
+                    <option value="Division Exploitation El Jadida">Division Exploitation El Jadida</option>
+                    <option value="Division Technique">Division Technique</option>
+                    <option value="Division Exploitation Afourer">Division Exploitation Afourer</option>
+                </select>
+                <select id="typeFilter">
+                    <option value="">Tous les types</option>
+                    <option value="HT">Hors-tension</option>
+                    <option value="ST">Sous-tension</option>
+                </select>
+                <select id="statutFilter">
+                    <option value="">Tous les statuts</option>
+                    <option value="Actif">Actif</option>
+                    <option value="Expiré">Expiré</option>
+                    <option value="À renouveler">À renouveler</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Employees Table -->
+        <div class="table-container">
+            <table id="employeesTable">
+                <thead>
+                    <tr>
+                        <th>Matricule</th>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Division</th>
+                        <th>Service</th>
+                        <th>Équipe</th>
+                        <th>Type Habilitation</th>
+                        <th>Date Délivrance</th>
+                        <th>Date Expiration</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="employeesTableBody">
+                    <!-- Data loaded dynamically -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="loading-state">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Chargement des employés...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <i class="fas fa-users-slash"></i>
+            <h3>Aucun employé trouvé</h3>
+            <p>Commencez par ajouter un nouvel employé</p>
+            <button class="btn-primary" onclick="showAddEmployeeForm()">
+                <i class="fas fa-user-plus"></i> Ajouter un employé
+            </button>
+        </div>
+    </div>
+
+    <!-- Add/Edit Employee Form -->
+    <div id="employeeFormPopup" class="popup">
+        <div class="popup-content large-popup">
+            <div class="popup-header">
+                <i class="fas fa-user-edit"></i>
+                <h3 id="formTitle">Nouvel Employé</h3>
+                <button class="close-btn" onclick="closeEmployeeForm()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="employeeForm" class="form-grid">
+                <div class="form-group">
+                    <label for="matricule">Matricule *</label>
+                    <input type="text" id="matricule" name="matricule" required>
+                </div>
+                <div class="form-group">
+                    <label for="nom">Nom *</label>
+                    <input type="text" id="nom" name="nom" required>
+                </div>
+                <div class="form-group">
+                    <label for="prenom">Prénom *</label>
+                    <input type="text" id="prenom" name="prenom" required>
+                </div>
+                <div class="form-group">
+                    <label for="fonction">Fonction</label>
+                    <input type="text" id="fonction" name="fonction">
+                </div>
+                <div class="form-group">
+                    <label for="division">Division *</label>
+                    <select id="division" name="division" required onchange="updateServices()">
+                        <option value="">Sélectionner une division</option>
+                        <option value="Division Exploitation Casa">Division Exploitation Casa</option>
+                        <option value="Division Exploitation El Jadida">Division Exploitation El Jadida</option>
+                        <option value="Division Technique">Division Technique</option>
+                        <option value="Division Exploitation Afourer">Division Exploitation Afourer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="service">Service *</label>
+                    <select id="service" name="service" required onchange="updateEquipes()">
+                        <option value="">Sélectionner un service</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="equipe">Équipe *</label>
+                    <select id="equipe" name="equipe" required>
+                        <option value="">Sélectionner une équipe</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="type_habilitation">Type Habilitation *</label>
+                    <select id="type_habilitation" name="type_habilitation" required onchange="updateExpirationDate()">
+                        <option value="">Sélectionner un type</option>
+                        <optgroup label="Hors-tension (3 ans)">
+                            <option value="H0V">H0V</option>
+                            <option value="B0V">B0V</option>
+                            <option value="H1V">H1V</option>
+                            <option value="B1V">B1V</option>
+                            <option value="H2V">H2V</option>
+                            <option value="B2V">B2V</option>
+                            <option value="HC">HC</option>
+                            <option value="BR">BR</option>
+                            <option value="BC">BC</option>
+                        </optgroup>
+                        <optgroup label="Sous-tension (1 an)">
+                            <option value="H1N">H1N</option>
+                            <option value="H1T">H1T</option>
+                            <option value="H2N">H2N</option>
+                            <option value="H2T">H2T</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="date_delivrance">Date Délivrance *</label>
+                    <input type="date" id="date_delivrance" name="date_delivrance" required onchange="updateExpirationDate()">
+                </div>
+                <div class="form-group">
+                    <label for="date_expiration">Date Expiration</label>
+                    <input type="date" id="date_expiration" name="date_expiration" readonly>
+                </div>
+                <div class="form-group full-width">
+                    <label for="pdfFile">Document PDF</label>
+                    <input type="file" id="pdfFile" name="pdfFile" accept=".pdf">
+                    <small class="form-text">Formats acceptés: .pdf (Taille illimitée)</small>
+                </div>
+            </form>
+            <div class="popup-actions">
+                <button class="btn-cancel" onclick="closeEmployeeForm()">Annuler</button>
+                <button class="btn-confirm" onclick="saveEmployee()">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Popup -->
+    <div id="customPopup" class="popup">
+        <div class="popup-content">
+            <div class="popup-header">
+                <i class="fas fa-exclamation-circle popup-icon"></i>
+                <h3 id="popupTitle">Confirmation</h3>
+            </div>
+            <div class="popup-body">
+                <p id="popupMessage">Êtes-vous sûr de vouloir continuer ?</p>
+            </div>
+            <div class="popup-actions">
+                <button class="btn-cancel" onclick="closePopup()">Annuler</button>
+                <button class="btn-confirm" onclick="confirmPopup()">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="gestion.js"></script>
+</body>
+</html>

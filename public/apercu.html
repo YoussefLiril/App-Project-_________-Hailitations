@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aperçu Général - Habilitations</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="apercu.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <button class="btn-secondary" onclick="navigateTo('index.html')">
+                    <i class="fas fa-arrow-left"></i> Retour
+                </button>
+                <h1><i class="fas fa-chart-bar"></i> Aperçu Général</h1>
+                <div class="header-actions">
+                    <button class="btn-primary" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> Actualiser
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Statistics Cards -->
+        <div class="stats-overview">
+            <div class="stat-card large">
+                <i class="fas fa-users stat-icon"></i>
+                <div class="stat-info">
+                    <h3 id="totalEmployees">0</h3>
+                    <p>Total Employés</p>
+                </div>
+            </div>
+            <div class="stat-card large">
+                <i class="fas fa-bolt stat-icon ht"></i>
+                <div class="stat-info">
+                    <h3 id="htCount">0</h3>
+                    <p>Habilitations HT</p>
+                </div>
+            </div>
+            <div class="stat-card large">
+                <i class="fas fa-bolt stat-icon st"></i>
+                <div class="stat-info">
+                    <h3 id="stCount">0</h3>
+                    <p>Habilitations ST</p>
+                </div>
+            </div>
+            <div class="stat-card large">
+                <i class="fas fa-exclamation-triangle stat-icon warning"></i>
+                <div class="stat-info">
+                    <h3 id="expiringCount">0</h3>
+                    <p>Expirent sous 30 jours</p>
+                </div>
+            </div>
+            <div class="stat-card large">
+                <i class="fas fa-times-circle stat-icon expired"></i>
+                <div class="stat-info">
+                    <h3 id="expiredCount">0</h3>
+                    <p>Habilitations Expirées</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts and Filters -->
+        <div class="charts-container">
+            <!-- Division Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <i class="fas fa-sitemap"></i>
+                    <h3>Répartition par Division</h3>
+                </div>
+                <div id="divisionChart" class="chart-content">
+                    <!-- Chart will be rendered here -->
+                </div>
+            </div>
+
+            <!-- Habilitation Type Chart -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <i class="fas fa-bolt"></i>
+                    <h3>Types d'Habilitation</h3>
+                </div>
+                <div id="typeChart" class="chart-content">
+                    <!-- Chart will be rendered here -->
+                </div>
+            </div>
+
+            <!-- Expiration Timeline -->
+            <div class="chart-card full-width">
+                <div class="chart-header">
+                    <i class="fas fa-calendar-alt"></i>
+                    <h3>Expirations par Mois</h3>
+                </div>
+                <div id="timelineChart" class="chart-content">
+                    <!-- Timeline will be rendered here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Expiring Soon List -->
+        <div class="expiring-section">
+            <div class="section-header">
+                <i class="fas fa-clock"></i>
+                <h3>Habilitations à Renouveler (30 jours)</h3>
+            </div>
+            <div class="table-container">
+                <table id="expiringTable">
+                    <thead>
+                        <tr>
+                            <th>Matricule</th>
+                            <th>Nom</th>
+                            <th>Prénom</th>
+                            <th>Division</th>
+                            <th>Type</th>
+                            <th>Date Expiration</th>
+                            <th>Jours Restants</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expiringTableBody">
+                        <!-- Data loaded dynamically -->
+                    </tbody>
+                </table>
+            </div>
+            <div id="noExpiringMessage" class="empty-state">
+                <i class="fas fa-check-circle"></i>
+                <h3>Aucune habilitation à renouveler</h3>
+                <p>Toutes les habilitations sont à jour</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Popup -->
+    <div id="customPopup" class="popup">
+        <div class="popup-content">
+            <div class="popup-header">
+                <i class="fas fa-exclamation-circle popup-icon"></i>
+                <h3 id="popupTitle">Confirmation</h3>
+            </div>
+            <div class="popup-body">
+                <p id="popupMessage">Êtes-vous sûr de vouloir continuer ?</p>
+            </div>
+            <div class="popup-actions">
+                <button class="btn-cancel" onclick="closePopup()">Annuler</button>
+                <button class="btn-confirm" onclick="confirmPopup()">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="apercu.js"></script>
+</body>
+</html>
